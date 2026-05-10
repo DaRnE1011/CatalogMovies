@@ -1,0 +1,101 @@
+﻿@page
+@model CatalogMovies.Pages.ProjectsModel
+@{
+	ViewData["Title"] = "Каталог";
+}
+
+<div class="container mt-5">
+	<div class="d-flex justify-content-between align-items-center mb-4">
+		<h1 class="mb-0">All projects</h1>
+		<span class="badge bg-dark fs-6">
+			Total projects: @Model.TotalMoviesCount
+		</span>
+	</div>
+
+	@if (!string.IsNullOrEmpty(Model.Message))
+	{
+		<div class="alert alert-warning">
+			@Model.Message
+		</div>
+	}
+	<div class="card shadow mb-4">
+		<div class="card-body">
+			<h3 class="mb-3">Добавить фильм</h3>
+			
+			<form method="post" asp-page-handler="Add">
+				<div class="mb-3">
+					<label class="form-label">Название фильма</label>
+					<input asp-for="Title" class="form-control" />
+				</div>
+				
+				<div class="mb-3">
+					<label class="form-label">Описание</label>
+					<input asp-for="Description" class="form-control" rows="4" />
+				</div>
+
+				<div class="mb-3">
+					<label class="form-label">Категория</label>
+					<input asp-for="Category" class="form-control" rows="4" />
+					<select asp-for="Category" class="form-select">
+						<option value="">
+							Select category
+						</option>
+						@foreach (var category in Model.Categories)
+						{
+							<option value="@category">
+								@category
+							</option>
+						}
+					</select>
+				</div>
+
+				<div class="mb-3">
+					<label class="form-label">Статус</label>
+					<select asp-for="Status" class="form-select">
+						@foreach (var status in Model.Statuses)
+						{
+							<option value="@status">
+								@status
+							</option>
+						}
+					</select>
+				</div>
+			
+				<button type="submit" class="btn btn-success">Добавить</button>
+			</form>
+		</div>
+	</div>
+	<h3 class="mb-3">Список фильмов:</h3>
+	@if (Model.Movies.Count == 0)
+	{
+		<div class="alert alert-info">
+			Каталог пуст
+		</div>
+	}
+	else
+	{
+		<div class="row">
+			@foreach (var project in Model.Movies)
+			{
+				<div class="col-mb-6 mb-4">
+					<div class="card mb-3 h-100 shadow-sm">
+						<h4 class="mb-4 card-title" @project.Title>@project.Title</h4>
+						<p class="mb-2">
+							<span class="badge bg-primary">@project.Category</span>
+							<span class="badge bg-secondary">@project.Status</span>
+						</p>
+						<p class="card-text">@project.Description</p>
+
+						<div class="card-footer">
+							<small class="d-block text-muted">
+							<a asp-page="/ProjectDetails" asp-route-id="@project.Id" class="btn btn-outline-primary btn-sm">
+								Открыть
+							</a>
+						</div>
+					</div>
+				</div>
+			}
+		</div>
+	}
+	
+</div>
