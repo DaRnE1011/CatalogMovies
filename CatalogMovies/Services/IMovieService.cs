@@ -9,5 +9,6 @@ namespace CatalogMovies.Services
         void UpdateMovie(Movie movie);
         void DeleteMovie(Movie movie);
         bool MovieExists(int id);
+        Movie? GetMovieById(int id);
     }
 }

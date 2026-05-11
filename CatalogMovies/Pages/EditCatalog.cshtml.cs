@@ -1,3 +1,4 @@
+using CatalogMovies.Migrations;
 using CatalogMovies.Models;
 using CatalogMovies.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -15,6 +16,8 @@ namespace CatalogMovies.Pages
             _movieService = movieService;
             _currentUserService = currentUserService;
         }
+
+        public int Id { get; private set; }
         [BindProperty]
         public string Title { get; set; } = string.Empty;
         [BindProperty]
@@ -50,9 +53,9 @@ namespace CatalogMovies.Pages
             "10"
         };
 
-        public IActionResult OnGet(int Id)
+        public IActionResult OnGet(int id)
         {
-            var userId = _currentUserService.GetCurrentUserId(HttpContent);
+            var userId = _currentUserService.GetCurrentUserId(HttpContext);
 
             if(userId == null)
             {
@@ -67,7 +70,46 @@ namespace CatalogMovies.Pages
             }
 
             Id = userId.Value;
-            title = movie.Title
+            Title = movie.Title;
+            Description = movie.Description;
+            Category = movie.Category;
+            Status = movie.Status;
+
+            return Page();
+        }
+
+        public IActionResult OnPost()
+        {
+            var userId = _currentUserService.GetCurrentUserId(HttpContext);
+
+            if (userId == null)
+            {
+                return RedirectToPage("/Index");
+            }
+            if(string.IsNullOrWhiteSpace(Title)
+            || string.IsNullOrWhiteSpace(Description)
+            || string.IsNullOrWhiteSpace(Category)
+            || string.IsNullOrWhiteSpace(Status))
+            {
+                Message = "Заполните все поля";
+                return Page();
+            }
+
+            var movie = _movieService.GetMovieById(Id);
+
+            if(movie == null)
+            {
+                return RedirectToPage("/MyCatalog");
+            }
+
+            movie.Title = Title;
+            movie.Description = Description;
+            movie.Category = Category;
+            movie.Status = Status;
+
+            _movieService.UpdateMovie(movie);
+
+            return RedirectToPage("/MyCatalog");
         }
     }
 }

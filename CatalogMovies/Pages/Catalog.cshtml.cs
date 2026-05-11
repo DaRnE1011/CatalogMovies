@@ -35,7 +35,6 @@ namespace CatalogMovies.Pages
             "Фантастика",
             "Романтика",
             "Комедия"
-            
         };
         public List<string> Statuses { get; } = new()
         {

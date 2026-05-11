@@ -1,5 +1,6 @@
 ﻿using CatalogMovies.Data;
 using CatalogMovies.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace CatalogMovies.Services
 {
@@ -32,7 +33,15 @@ namespace CatalogMovies.Services
 
         public List<Movie> GetAllMovies()
         {
-            throw new NotImplementedException();
+            return _context.Movies
+            .Include(p => p.Id)
+            .ToList();
+        }
+
+        public Movie? GetMovieById(int id)
+        {
+            return _context.Movies
+            .FirstOrDefault(p => p.Id == id);
         }
     }
 }

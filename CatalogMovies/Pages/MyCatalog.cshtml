@@ -1,0 +1,76 @@
+﻿@page
+@model CatalogMovies.Pages.MyCatalogModel
+@{
+	ViewData["Title"] = "Мой каталог";
+}
+
+<div class="container mt-5">
+	<div class="d-fex justify-content-between align-items-center mb-4">
+		<div>
+			<h1 class="mb-1">
+				Мой каталог
+			</h1>
+			<p class="text-muted mb-0">
+				Пользователь: @Model.CurrentUserName
+			</p>
+		</div>
+
+		<span class="badge bg-success fs-6">
+			Мои фильмы: @Model.MyMoviesCount
+		</span>
+	</div>
+
+	@if (Model.Movies.Count == 0)
+	{
+		<div class="alert alert-info">
+			У вас нет никаких фильмов
+		</div>
+	}
+	else
+	{
+		<div class="row">
+			@foreach (var project in Model.Movies)
+			{
+				<div class="col-md-6 mb-4">
+					<div class="card h-100 shadow-sm">
+						<div class="card-body">
+							<h4 class="card-title">
+								@project.Title
+							</h4>
+
+							<p class="mb-2">
+								<span class="badge bg-primary">
+									@project.Category
+								</span>
+							</p>
+
+							<p class="card-text">
+								@project.Description
+							</p>
+						</div>
+
+						<div class="catd-footer">
+							<div class="d-flex gap-2">
+								<a asp-page="/ProjectDetails" asp-route-id="@project.Id" class="btn btn-outline-primary btn-sm">
+									Открыть
+								</a>
+								
+								<a asp-page="/EditProjects" asp-route-id="@project.Id" class="btn btn-warning btn-sm">
+									Редактировать
+								</a>
+
+								<form method="post" asp-page-handler="Delete" asp-route-itemid="@project.Id">
+									<button type="submit" class="btn btn-danger btn-sm">
+										Удалить
+									</button>
+								</form>
+
+							</div>
+
+						</div>
+					</div>
+				</div>
+			}
+		</div>
+	}
+</div>

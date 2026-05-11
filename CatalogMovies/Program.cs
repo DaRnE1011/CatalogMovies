@@ -1,4 +1,5 @@
 using CatalogMovies.Data;
+using CatalogMovies.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -20,6 +21,10 @@ builder.Services.AddSession(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddScoped<IMovieService, MovieService>();
+
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -38,10 +43,25 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseRouting();
+
+app.UseSession();
+
+app.UseMiddleware<RequestLoggingMiddleware>();
+app.UseMiddleware<AuthRedirectMiddleware>();
+
+app.MapControllerRoute
+    (
+        name: "default",
+        pattern: "{controller=Home}/{action=Index}/{id?}");
+app.MapControllers();
+
+app.UseRouting();
 app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
+
 
 app.Run();
